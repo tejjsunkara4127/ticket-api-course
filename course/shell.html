@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ticket API course</title>
+<meta name="claude:search" content="A step-by-step beginner course in Java and Spring Boot. The reader builds a support ticket API over 17 lessons, with code to copy, exercises, hidden solutions, common errors and self-check questions, and ticks off lessons as they go. Opens with an interactive diagram of a request moving from Postman to the database. Yellow ticket-style cover with a lesson list. Also: Java tutorial, backend course, REST API workshop.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono&family=Familjen+Grotesk:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#181713);--ink:light-dark(#1c1a14,#f1eee4);--soft:light-dark(#5b574b,#b9b4a4);--line:light-dark(#d9d5c8,#3d3a30);--panel:light-dark(#f5f3ea,#23211b);--link:light-dark(#1746d1,#9db4ff);--hero:#ffcf33;--dark:#1c1a14;--blue:#1746d1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk","Atkinson Hyperlegible",sans-serif;line-height:1.1;text-wrap:balance}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.hero{background:var(--hero);color:var(--dark);padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.hero :focus-visible{outline-color:var(--dark)}
+.hero>div,.wrap{max-width:1160px;margin:auto}
+h1{font-size:clamp(34px,5.4vw,52px);margin:0 0 12px;max-width:17ch}
+.hero p{margin:0 0 20px;max-width:58ch}
+.stops{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.stops li{background:#fff;border-radius:10px;padding:16px 14px;position:relative;border:3px solid #fff}
+.stops li:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;width:17px;border-top:3px solid var(--dark)}
+.stops b{display:block;font:700 19px "Familjen Grotesk",sans-serif}
+.stops span{font-size:14px;line-height:1.35;display:block}
+.stops .on{background:var(--blue);color:#fff;border-color:var(--dark)}
+.say{background:var(--dark);color:#fff;border-radius:10px;padding:16px 18px;margin:14px 0;min-height:112px}
+.say p{margin:0 0 6px;max-width:none}.say code{color:#ffe28a;background:none;padding:0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+button,.go{font:700 16px "Atkinson Hyperlegible",Verdana,sans-serif;min-height:44px;border-radius:8px;border:2px solid var(--dark);padding:8px 16px;cursor:pointer}
+.ctl button{background:transparent;color:var(--dark)}
+.ctl [aria-pressed=true]{background:#fff}.ctl .next{background:var(--dark);color:#fff}
+.wrap{padding:32px max(5vw,16px) 64px}
+.wrap.start{padding-bottom:64px}
+#prog{margin:0 0 20px;font-size:18px}
+#prog a{font-weight:700}
+.list{list-style:none;margin:0;padding:0;columns:2;column-gap:48px}
+.list li{break-inside:avoid;border-top:1px solid var(--line)}
+.list .part{border:0;font:700 22px "Familjen Grotesk",sans-serif;padding:22px 0 8px;break-after:avoid}
+.list .part:first-child{padding-top:0}
+.list a{display:flex;gap:12px;padding:11px 0;color:var(--ink);text-decoration:none}
+.list a:hover{text-decoration:underline}
+.n{flex:none;width:28px;height:28px;border-radius:6px;background:var(--hero);color:var(--dark);font-weight:700;font-size:15px;display:grid;place-items:center}
+.ok .n{background:var(--blue);color:#fff}
+.ok a::after{content:"Done";margin-left:auto;color:var(--soft);font-size:15px}
+.top{background:var(--hero);color:var(--dark)}
+.top div{max-width:1160px;margin:auto;padding:8px max(5vw,16px);display:flex;gap:16px;align-items:center;justify-content:space-between}
+.top a{color:var(--dark);font-weight:700;padding:10px 0}
+article{max-width:760px;margin:auto}
+article h2{font-size:clamp(32px,5vw,44px);margin:0 0 20px}
+article h3{font-size:24px;margin:40px 0 10px}
+.where{color:var(--soft);margin:0 0 6px}
+article p,article li{max-width:68ch}
+li{margin-bottom:6px}ul,ol{padding-left:1.4em}
+code{font:.88em "JetBrains Mono",Consolas,monospace;background:var(--panel);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+.code{margin:16px 0;background:#1f1d17;color:#f4f0e2;border-radius:10px;overflow:hidden}
+.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 16px;background:#33302640;border-bottom:1px solid #45412f;font-size:15px;color:#d8d2bd}
+.copy{background:transparent;color:#ffe28a;border:0;padding:8px 12px;font-size:15px}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto}
+.code code{background:none;padding:0;font-size:14px;line-height:1.6;overflow-wrap:normal}
+.scroll{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 0;font-weight:700}
+details p{margin:0 0 14px}
+.reveal{border:2px solid var(--line);border-radius:10px;padding:0 16px;margin:12px 0}
+.check{background:var(--hero);color:var(--dark);border-radius:12px;padding:20px 20px 8px;margin-top:40px}
+.check h3,.fix h3{margin:0 0 10px}.check details{border-color:#b98f0c}.check code{background:#fff8}
+.fix{margin-top:40px}
+.done{display:flex;gap:12px;align-items:center;font-weight:700;margin:32px 0 20px;min-height:44px;cursor:pointer}
+.done input{width:24px;height:24px;accent-color:var(--blue)}
+.pn{display:flex;flex-wrap:wrap;gap:14px 20px;justify-content:space-between;align-items:center}
+.pn a:not(.go){padding:10px 0}
+.go{background:var(--hero);color:var(--dark);text-decoration:none;display:inline-flex;align-items:center}
+.js article:not(.show),.js.reading #start,.js:not(.reading) .top,.js:not(.reading) #lessons{display:none}
+@media(max-width:760px){.stops{grid-template-columns:1fr;gap:8px}.stops li{padding:8px 14px;display:flex;gap:10px;align-items:baseline}.stops b{flex:none;width:6.2em}.stops li:not(:last-child)::after{display:none}.list{columns:1}table{font-size:15px}}
+</style></head><body>
+<main>
+<div id="start">
+<header class="hero"><div>
+<h1>Build a support ticket API in Java</h1>
+<p>A course for complete beginners in %%N%% lessons. By the end, you will be able to explain every step below, because you will have built it.</p>
+<ol class="stops" id="stops"><li><b>Postman</b><span>sends the request</span></li><li><b>Controller</b><span>receives it</span></li><li><b>Service</b><span>applies the rules</span></li><li><b>Repository</b><span>talks to the database</span></li><li><b>Database</b><span>keeps the tickets</span></li></ol>
+<div class="say" aria-live="polite" id="say"><p>Choose a request, then press Next step to follow it.</p></div>
+<div class="ctl" id="ctl"></div>
+</div></header>
+<div class="wrap start"><p id="prog">Start with <a href="#lesson-1">lesson 1</a> and go in order. Each lesson uses the code from the one before.</p><ol class="list" id="list">%%NAV%%</ol></div>
+</div>
+<div class="top"><div><a href="#start">All lessons</a><span id="count"></span></div></div>
+<div class="wrap" id="lessons">
+%%ARTS%%
+</div>
+</main>
+<script>{
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement;
+const F={
+'Create a ticket':[[0,'Postman sends <code>POST /tickets</code> with the customer name and issue as JSON.'],[1,'The controller finds the method for POST <code>/tickets</code>. The JSON is now a Java object.'],[2,'The service checks that the issue is not empty and sets the status to <code>OPEN</code>.'],[3,'The repository turns "save this ticket" into SQL.'],[4,'The database stores a new row and gives it the id <code>1</code>.'],[0,'The ticket travels back through the same classes. Postman shows it as JSON with status <code>200</code>.']],
+'Find ticket 1':[[0,'Postman sends <code>GET /tickets/1</code>. There is no body, because we are only reading.'],[1,'The controller takes <code>1</code> from the path and calls the service.'],[2,'The service asks the repository for the ticket with id <code>1</code>.'],[3,'The repository runs a <code>select</code> query.'],[4,'The database finds the row and returns it.'],[0,'Postman shows the ticket with status <code>200</code>.']],
+'Find ticket 99':[[0,'Postman sends <code>GET /tickets/99</code>, but there is no such ticket.'],[1,'The controller takes <code>99</code> from the path and calls the service.'],[2,'The service asks the repository for the ticket with id <code>99</code>.'],[3,'The repository runs a <code>select</code> query.'],[4,'The database finds no row.'],[2,'The service throws <code>TicketNotFoundException</code>, and normal work stops here.'],[0,'Postman shows status <code>404</code> and the message "Ticket not found: 99".']]};
+let cur=Object.keys(F)[0],step=0;
+$('#ctl').innerHTML=Object.keys(F).map((k,i)=>`<button type="button" id="req-${i}" data-k="${k}">${k}</button>`).join('')+'<button type="button" class="next" id="next">Next step</button>';
+const draw=()=>{const [p,t]=F[cur][step],last=step===F[cur].length-1;all('#stops li').forEach((l,i)=>l.classList.toggle('on',i===p));$('#say').innerHTML=`<p>Step ${step+1} of ${F[cur].length}</p><p>${t}</p>`;$('#next').textContent=last?'Start again':'Next step';all('#ctl [data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur))};
+$('#ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){cur=b.dataset.k;step=0}else step=(step+1)%F[cur].length;draw()};
+draw();
+const KEY='ticket-course-done',N=%%N%%;let done=[];
+try{done=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
+if(!Array.isArray(done))done=[];
+const prog=()=>{all('#list a').forEach(a=>a.parentElement.classList.toggle('ok',done.includes(+a.hash.slice(8))));$('#count').textContent=`${done.length} of ${N} finished`;
+if(done.length){let n=1;while(done.includes(n))n++;$('#prog').innerHTML=n>N?'You finished every lesson. Well done.':`${done.length} of ${N} lessons finished. Continue with <a href="#lesson-${n}">lesson ${n}</a>.`}};
+all('.done input').forEach(c=>{const n=+c.id.slice(5);c.checked=done.includes(n);c.onchange=()=>{done=done.filter(x=>x!==n);if(c.checked)done.push(n);try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}prog()}});
+prog();
+const route=first=>{const a=/^#lesson-\d+$/.test(location.hash)&&$(location.hash);all('article').forEach(x=>x.classList.toggle('show',x===a));root.classList.toggle('reading',!!a);if(first!==true||a)scrollTo(0,0)};
+root.classList.add('js');route(true);addEventListener('hashchange',route);
+document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;try{await navigator.clipboard.writeText(b.closest('figure').querySelector('code').textContent);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1800)});
+}</script></body></html>

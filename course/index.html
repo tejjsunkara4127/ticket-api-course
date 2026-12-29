@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ticket API course</title>
+<meta name="claude:search" content="A step-by-step beginner course in Java and Spring Boot. The reader builds a support ticket API over 17 lessons, with code to copy, exercises, hidden solutions, common errors and self-check questions, and ticks off lessons as they go. Opens with an interactive diagram of a request moving from Postman to the database. Yellow ticket-style cover with a lesson list. Also: Java tutorial, backend course, REST API workshop.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono&family=Familjen+Grotesk:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#181713);--ink:light-dark(#1c1a14,#f1eee4);--soft:light-dark(#5b574b,#b9b4a4);--line:light-dark(#d9d5c8,#3d3a30);--panel:light-dark(#f5f3ea,#23211b);--link:light-dark(#1746d1,#9db4ff);--hero:#ffcf33;--dark:#1c1a14;--blue:#1746d1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk","Atkinson Hyperlegible",sans-serif;line-height:1.1;text-wrap:balance}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.hero{background:var(--hero);color:var(--dark);padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.hero :focus-visible{outline-color:var(--dark)}
+.hero>div,.wrap{max-width:1160px;margin:auto}
+h1{font-size:clamp(34px,5.4vw,52px);margin:0 0 12px;max-width:17ch}
+.hero p{margin:0 0 20px;max-width:58ch}
+.stops{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.stops li{background:#fff;border-radius:10px;padding:16px 14px;position:relative;border:3px solid #fff}
+.stops li:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;width:17px;border-top:3px solid var(--dark)}
+.stops b{display:block;font:700 19px "Familjen Grotesk",sans-serif}
+.stops span{font-size:14px;line-height:1.35;display:block}
+.stops .on{background:var(--blue);color:#fff;border-color:var(--dark)}
+.say{background:var(--dark);color:#fff;border-radius:10px;padding:16px 18px;margin:14px 0;min-height:112px}
+.say p{margin:0 0 6px;max-width:none}.say code{color:#ffe28a;background:none;padding:0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+button,.go{font:700 16px "Atkinson Hyperlegible",Verdana,sans-serif;min-height:44px;border-radius:8px;border:2px solid var(--dark);padding:8px 16px;cursor:pointer}
+.ctl button{background:transparent;color:var(--dark)}
+.ctl [aria-pressed=true]{background:#fff}.ctl .next{background:var(--dark);color:#fff}
+.wrap{padding:32px max(5vw,16px) 64px}
+.wrap.start{padding-bottom:64px}
+#prog{margin:0 0 20px;font-size:18px}
+#prog a{font-weight:700}
+.list{list-style:none;margin:0;padding:0;columns:2;column-gap:48px}
+.list li{break-inside:avoid;border-top:1px solid var(--line)}
+.list .part{border:0;font:700 22px "Familjen Grotesk",sans-serif;padding:22px 0 8px;break-after:avoid}
+.list .part:first-child{padding-top:0}
+.list a{display:flex;gap:12px;padding:11px 0;color:var(--ink);text-decoration:none}
+.list a:hover{text-decoration:underline}
+.n{flex:none;width:28px;height:28px;border-radius:6px;background:var(--hero);color:var(--dark);font-weight:700;font-size:15px;display:grid;place-items:center}
+.ok .n{background:var(--blue);color:#fff}
+.ok a::after{content:"Done";margin-left:auto;color:var(--soft);font-size:15px}
+.top{background:var(--hero);color:var(--dark)}
+.top div{max-width:1160px;margin:auto;padding:8px max(5vw,16px);display:flex;gap:16px;align-items:center;justify-content:space-between}
+.top a{color:var(--dark);font-weight:700;padding:10px 0}
+article{max-width:760px;margin:auto}
+article h2{font-size:clamp(32px,5vw,44px);margin:0 0 20px}
+article h3{font-size:24px;margin:40px 0 10px}
+.where{color:var(--soft);margin:0 0 6px}
+article p,article li{max-width:68ch}
+li{margin-bottom:6px}ul,ol{padding-left:1.4em}
+code{font:.88em "JetBrains Mono",Consolas,monospace;background:var(--panel);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+.code{margin:16px 0;background:#1f1d17;color:#f4f0e2;border-radius:10px;overflow:hidden}
+.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 16px;background:#33302640;border-bottom:1px solid #45412f;font-size:15px;color:#d8d2bd}
+.copy{background:transparent;color:#ffe28a;border:0;padding:8px 12px;font-size:15px}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto}
+.code code{background:none;padding:0;font-size:14px;line-height:1.6;overflow-wrap:normal}
+.scroll{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 0;font-weight:700}
+details p{margin:0 0 14px}
+.reveal{border:2px solid var(--line);border-radius:10px;padding:0 16px;margin:12px 0}
+.check{background:var(--hero);color:var(--dark);border-radius:12px;padding:20px 20px 8px;margin-top:40px}
+.check h3,.fix h3{margin:0 0 10px}.check details{border-color:#b98f0c}.check code{background:#fff8}
+.fix{margin-top:40px}
+.done{display:flex;gap:12px;align-items:center;font-weight:700;margin:32px 0 20px;min-height:44px;cursor:pointer}
+.done input{width:24px;height:24px;accent-color:var(--blue)}
+.pn{display:flex;flex-wrap:wrap;gap:14px 20px;justify-content:space-between;align-items:center}
+.pn a:not(.go){padding:10px 0}
+.go{background:var(--hero);color:var(--dark);text-decoration:none;display:inline-flex;align-items:center}
+.js article:not(.show),.js.reading #start,.js:not(.reading) .top,.js:not(.reading) #lessons{display:none}
+@media(max-width:760px){.stops{grid-template-columns:1fr;gap:8px}.stops li{padding:8px 14px;display:flex;gap:10px;align-items:baseline}.stops b{flex:none;width:6.2em}.stops li:not(:last-child)::after{display:none}.list{columns:1}table{font-size:15px}}
+</style></head><body>
+<main>
+<div id="start">
+<header class="hero"><div>
+<h1>Build a support ticket API in Java</h1>
+<p>A course for complete beginners in 17 lessons. By the end, you will be able to explain every step below, because you will have built it.</p>
+<ol class="stops" id="stops"><li><b>Postman</b><span>sends the request</span></li><li><b>Controller</b><span>receives it</span></li><li><b>Service</b><span>applies the rules</span></li><li><b>Repository</b><span>talks to the database</span></li><li><b>Database</b><span>keeps the tickets</span></li></ol>
+<div class="say" aria-live="polite" id="say"><p>Choose a request, then press Next step to follow it.</p></div>
+<div class="ctl" id="ctl"></div>
+</div></header>
+<div class="wrap start"><p id="prog">Start with <a href="#lesson-1">lesson 1</a> and go in order. Each lesson uses the code from the one before.</p><ol class="list" id="list"><li class="part">Get ready</li><li><a href="#lesson-1"><span class="n">1</span>What you will build</a></li><li><a href="#lesson-2"><span class="n">2</span>Install the tools</a></li><li><a href="#lesson-3"><span class="n">3</span>Create and run the project</a></li><li><a href="#lesson-4"><span class="n">4</span>Your first API</a></li><li class="part">Java basics</li><li><a href="#lesson-5"><span class="n">5</span>Java basics: variables</a></li><li><a href="#lesson-6"><span class="n">6</span>Java basics: decisions and loops</a></li><li><a href="#lesson-7"><span class="n">7</span>Java basics: methods</a></li><li><a href="#lesson-8"><span class="n">8</span>Java basics: classes and objects</a></li><li class="part">Build the API</li><li><a href="#lesson-9"><span class="n">9</span>Return a ticket as JSON</a></li><li><a href="#lesson-10"><span class="n">10</span>Add and view tickets</a></li><li><a href="#lesson-11"><span class="n">11</span>Find one ticket</a></li><li><a href="#lesson-12"><span class="n">12</span>Split the code: controller and service</a></li><li><a href="#lesson-13"><span class="n">13</span>Close and delete tickets</a></li><li class="part">Make it real</li><li><a href="#lesson-14"><span class="n">14</span>Handle errors properly</a></li><li><a href="#lesson-15"><span class="n">15</span>Save tickets in a database</a></li><li><a href="#lesson-16"><span class="n">16</span>Watch a request travel through the code</a></li><li><a href="#lesson-17"><span class="n">17</span>Final challenge</a></li></ol></div>
+</div>
+<div class="top"><div><a href="#start">All lessons</a><span id="count"></span></div></div>
+<div class="wrap" id="lessons">
+<article id="lesson-1" data-t="What you will build"><p class="where">Lesson 1 of 17</p><h2>What you will build</h2><p>You will build one small application: a <strong>Support Ticket API</strong>. A customer calls with a problem, a ticket is created, and an agent can view it, close it or delete it. By the end it runs on your laptop and saves tickets in a real database.</p>
+<p>You learn Java while building it. No Java knowledge is assumed.</p>
+<h3>Five words you need first</h3>
+<ul><li><strong>Application (app):</strong> a program that is running and doing a job.</li><li><strong>Server:</strong> an app that waits for requests and sends back answers. Your laptop will act as the server.</li><li><strong>API:</strong> the list of requests a server accepts. For example, "give me ticket 5" or "create a ticket".</li><li><strong>Request and response:</strong> the question sent to the server, and the answer it sends back.</li><li><strong>JSON:</strong> the text format used to send data between programs. It looks like this:</li></ul>
+<figure class="code"><figcaption>JSON<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>{
+  "customerName": "Ravi",
+  "issue": "Call dropped"
+}</code></pre></figure>
+<p>Think of a restaurant. You (the client) give an order to the waiter (the API). The kitchen (the code) prepares it, using things from the store room (the database). You never enter the kitchen. You only need to know how to order.</p>
+<h3>What Java and Spring Boot do</h3>
+<p><strong>Java</strong> is the language you write the instructions in. <strong>Spring Boot</strong> is a ready-made toolkit for Java. It handles the hard parts, such as listening for requests and converting data to JSON, so you write only the ticket logic.</p>
+<h3>How to work through each lesson</h3>
+<ol><li>Read the idea.</li><li>Do the steps in order. Type the code yourself in the first lessons, because typing helps you remember it.</li><li>Run it and compare with the expected result.</li><li>Do the exercise before opening the solution.</li><li>Answer the check questions out loud, then open the answers.</li></ol>
+<h3>Using AI the right way</h3>
+<p>Use AI to explain things, not to skip them. Good things to ask:</p>
+<ul><li>"Explain this line to a complete beginner: ..."</li><li>"I got this error. What does it mean, and where should I look? ..."</li><li>"Ask me three questions to check that I understand Java methods."</li></ul>
+<p>If AI writes code for you, do not move on until you can say what each line does.</p>
+<section class="check"><h3>Check yourself</h3><details><summary>What is an API, in one sentence?</summary><p>The list of requests a server accepts, and the answers it gives back.</p></details><details><summary>In the restaurant example, what is the database?</summary><p>The store room, where things are kept. The kitchen goes there. The customer never does.</p></details></section><label class="done"><input type="checkbox" id="done-1">I finished this lesson</label><nav class="pn" aria-label="Lesson 1"><a href="#start">Back to start</a><a class="go" href="#lesson-2">Next: Install the tools</a></nav></article>
+<article id="lesson-2" data-t="Install the tools"><p class="where">Lesson 2 of 17</p><h2>Install the tools</h2><p>You need three free tools. Install them in this order.</p>
+<h3>Step 1: Java (the JDK)</h3>
+<p>The <strong>JDK</strong> (Java Development Kit) lets your computer understand and run Java code.</p>
+<ol><li>Open <a href="https://adoptium.net/temurin/releases/?version=21" target="_blank" rel="noopener">adoptium.net</a>.</li><li>Choose version <strong>21</strong>, your operating system, and the <strong>JDK</strong> package. On Windows, pick the <code>.msi</code> file.</li><li>Run the installer and keep the default options.</li><li>Open a new Command Prompt (press the Windows key, type <code>cmd</code>, press Enter) and run:</li></ol>
+<figure class="code"><figcaption>Text<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>java -version</code></pre></figure>
+<p>You should see a line that contains <code>21</code>.</p>
+<h3>Step 2: IntelliJ IDEA</h3>
+<p><strong>IntelliJ IDEA</strong> is the editor where you write and run code. An editor like this is called an <strong>IDE</strong>.</p>
+<ol><li>Open <a href="https://www.jetbrains.com/idea/download/" target="_blank" rel="noopener">jetbrains.com/idea/download</a>.</li><li>Download and install it with the default options. The free features are enough for this course.</li></ol>
+<h3>Step 3: Postman</h3>
+<p>A browser can easily ask for data, but it is awkward for sending data. <strong>Postman</strong> can send every kind of request.</p>
+<ol><li>Open <a href="https://www.postman.com/downloads/" target="_blank" rel="noopener">postman.com/downloads</a> and install it.</li><li>Open it. You can sign in, or continue without an account if it offers that.</li></ol>
+<section class="fix"><h3>If something goes wrong</h3><details><summary><code>java</code> is not recognized as a command</summary><p>Close the Command Prompt and open a new one. If it still fails, run the JDK installer again and make sure "Add to PATH" is selected.</p></details><details><summary>It shows another version, such as 17 or 24</summary><p>You have more than one Java installed. That is fine. You will choose 21 inside IntelliJ in the next lesson.</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>What is the JDK for?</summary><p>It turns your Java code into something the computer can run, and then runs it.</p></details><details><summary>Why do we need Postman if we have a browser?</summary><p>The browser's address bar only sends GET requests. We also need to send POST, PUT and DELETE requests, with data.</p></details></section><label class="done"><input type="checkbox" id="done-2">I finished this lesson</label><nav class="pn" aria-label="Lesson 2"><a href="#lesson-1">Previous</a><a class="go" href="#lesson-3">Next: Create and run the project</a></nav></article>
+<article id="lesson-3" data-t="Create and run the project"><p class="where">Lesson 3 of 17</p><h2>Create and run the project</h2><p>You will not start from an empty folder. Spring has a website that creates a ready-to-run starter project.</p>
+<h3>Step 1: Generate the project</h3>
+<ol><li>Open <a href="https://start.spring.io" target="_blank" rel="noopener">start.spring.io</a>.</li><li>Fill it in like this:</li></ol>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Choose</th></tr></thead><tbody><tr><td>Project</td><td>Maven</td></tr><tr><td>Language</td><td>Java</td></tr><tr><td>Spring Boot</td><td>Keep the version already selected</td></tr><tr><td>Group</td><td><code>com.example</code></td></tr><tr><td>Artifact</td><td><code>tickets</code></td></tr><tr><td>Package name</td><td><code>com.example.tickets</code></td></tr><tr><td>Packaging</td><td>Jar</td></tr><tr><td>Java</td><td>21</td></tr></tbody></table></div>
+<ol><li>Click <strong>Add Dependencies</strong>, search for <strong>Spring Web</strong> and select it.</li><li>Click <strong>Generate</strong>. A file called <code>tickets.zip</code> downloads.</li><li>Right-click the zip, choose <strong>Extract All</strong>, and extract it to a simple place such as <code>C:\projects</code>.</li></ol>
+<p>A <strong>dependency</strong> is code written by someone else that your project uses. Spring Web is what lets your app receive requests.</p>
+<h3>Step 2: Open it in IntelliJ</h3>
+<ol><li>Choose <strong>Open</strong> and select the <code>tickets</code> folder that contains the file <code>pom.xml</code>.</li><li>If it asks, click <strong>Trust Project</strong>.</li><li>Wait for the progress bar at the bottom to finish. The first time takes a few minutes, because it downloads the dependencies.</li><li>Go to <strong>File → Project Structure → Project</strong> and set <strong>SDK</strong> to 21. If 21 is not listed, choose <strong>Download JDK</strong> there.</li></ol>
+<h3>Step 3: Know the important files</h3>
+<div class="scroll"><table><thead><tr><th>File</th><th>What it is</th></tr></thead><tbody><tr><td><code>pom.xml</code></td><td>The project's shopping list: Java version and dependencies</td></tr><tr><td><code>src/main/java</code></td><td>Your Java code goes here</td></tr><tr><td><code>TicketsApplication.java</code></td><td>The starting point of the app</td></tr><tr><td><code>application.properties</code></td><td>Settings for the app</td></tr><tr><td><code>src/test/java</code></td><td>Code that tests your code. Leave it for now</td></tr></tbody></table></div>
+<p><strong>Maven</strong> is the tool that reads <code>pom.xml</code> and downloads what is on the list.</p>
+<h3>Step 4: Understand the starting file</h3>
+<p>Open <code>src/main/java/com.example.tickets/TicketsApplication.java</code>:</p>
+<figure class="code"><figcaption>TicketsApplication.java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>package com.example.tickets;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class TicketsApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(TicketsApplication.class, args);
+	}
+
+}</code></pre></figure>
+<ul><li><code>package</code> is the folder this file belongs to.</li><li><code>import</code> brings in code from somewhere else so we can use it here.</li><li><code>@SpringBootApplication</code> is an <strong>annotation</strong>: a label that starts with <code>@</code>. This one tells Spring "this is a Spring Boot app, set it up for me".</li><li><code>public class TicketsApplication</code> is a class. In Java, all code lives inside classes. The file name must match the class name.</li><li><code>main</code> is the method Java runs first. Every Java program starts at <code>main</code>.</li><li><code>SpringApplication.run(...)</code> starts the server.</li><li>Every <code>{</code> has a matching <code>}</code>. They mark where something begins and ends.</li></ul>
+<h3>Step 5: Run it</h3>
+<p>Click the green triangle next to <code>main</code> and choose <strong>Run</strong>. In the window at the bottom, look for these two messages:</p>
+<figure class="code"><figcaption>Text<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>Tomcat started on port 8080 (http) with context path '/'
+Started TicketsApplication in 3.2 seconds</code></pre></figure>
+<p><strong>Tomcat</strong> is the web server inside Spring Boot. <strong>Port 8080</strong> is the door number where your app listens. Your timing will be different.</p>
+<p>Now open <code>http://localhost:8080</code> in the browser. <code>localhost</code> means "this computer". You will see an error page with <strong>404</strong>. That is correct. The server is running, but you have not written any API yet.</p>
+<p>To stop the app, click the red square.</p>
+<h3>Exercise</h3>
+<p>Open <code>application.properties</code> and add this line. Restart the app and find which port it uses now.</p>
+<figure class="code"><figcaption>Text<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>server.port=9090</code></pre></figure>
+<p>Then remove the line, because the rest of the course uses 8080.</p>
+<details class="reveal"><summary>Show the answer</summary><div><p>The log now says <code>Tomcat started on port 9090</code>, and the address becomes <code>http://localhost:9090</code>. You changed how the app behaves without touching any Java code.</p></div></details>
+<section class="fix"><h3>If something goes wrong</h3><details><summary>Port 8080 was already in use</summary><p>Another copy of your app is still running. Click the red square to stop it, then run again.</p></details><details><summary>There is no green triangle</summary><p>IntelliJ is still loading, or you opened the wrong folder. Open the folder that directly contains <code>pom.xml</code>.</p></details><details><summary>Code is red everywhere</summary><p>Check the SDK in Project Structure. Then right-click <code>pom.xml</code> and choose <strong>Maven → Sync Project</strong> (called <strong>Reload project</strong> in some versions).</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>Which method does Java run first?</summary><p><code>main</code>.</p></details><details><summary>What does <code>localhost:8080</code> mean?</summary><p>This computer (<code>localhost</code>), door number 8080.</p></details><details><summary>What is <code>pom.xml</code> for?</summary><p>It lists the project's settings and dependencies. Maven reads it and downloads them.</p></details></section><label class="done"><input type="checkbox" id="done-3">I finished this lesson</label><nav class="pn" aria-label="Lesson 3"><a href="#lesson-2">Previous</a><a class="go" href="#lesson-4">Next: Your first API</a></nav></article>
+<article id="lesson-4" data-t="Your first API"><p class="where">Lesson 4 of 17</p><h2>Your first API</h2><p>Now you will make the server answer a request.</p>
+<h3>Step 1: Create the class</h3>
+<ol><li>In the left panel, right-click the package <code>com.example.tickets</code>.</li><li>Choose <strong>New → Java Class</strong>.</li><li>Type <code>TicketController</code> and press Enter.</li><li>Replace everything in the file with this:</li></ol>
+<figure class="code"><figcaption>TicketController.java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>package com.example.tickets;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class TicketController {
+
+    @GetMapping("/hello")
+    public String hello() {
+        return "Hello from my first API";
+    }
+}</code></pre></figure>
+<h3>Step 2: Understand each line</h3>
+<ul><li><code>@RestController</code> tells Spring "this class answers web requests".</li><li><code>@GetMapping("/hello")</code> means "when a GET request comes for <code>/hello</code>, run the method below". <strong>GET</strong> is the type of request used to read something.</li><li><code>public</code> means other code, such as Spring, is allowed to use this method.</li><li><code>String</code> is the type of the answer. A String is text.</li><li><code>hello()</code> is the method's name. A <strong>method</strong> is a named block of code that does one job.</li><li><code>return</code> sends the answer back. The text goes inside double quotes, and the line ends with a semicolon <code>;</code>.</li></ul>
+<h3>Step 3: Run and test</h3>
+<ol><li>Stop the app if it is running, then run it again. <strong>Java changes appear only after a restart.</strong></li><li>Open <code>http://localhost:8080/hello</code> in the browser.</li></ol>
+<figure class="code"><figcaption>Text<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>Hello from my first API</code></pre></figure>
+<h3>What just happened</h3>
+<ol><li>The browser sent a GET request to your computer, port 8080, path <code>/hello</code>.</li><li>Spring looked for a method labelled with <code>/hello</code> and found yours.</li><li>Spring ran the method.</li><li>The returned text went back to the browser as the response.</li></ol>
+<p>This same pattern is used in every API you will build.</p>
+<h3>Exercise</h3>
+<p>Add a second API at <code>/city</code> that returns the name of your city. Do not remove <code>/hello</code>.</p>
+<details class="reveal"><summary>Hint</summary><div><p>Copy the three parts: the <code>@GetMapping</code> line, the method and its <code>return</code>. Change the path, the method name and the text. The new method must stay inside the last <code>}</code> of the class.</p></div></details>
+<details class="reveal"><summary>Show the solution</summary><div><figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    @GetMapping("/city")
+    public String city() {
+        return "Hyderabad";
+    }</code></pre></figure></div></details>
+<section class="fix"><h3>If something goes wrong</h3><details><summary>The browser still shows 404</summary><p>Restart the app. Then check the spelling of the path, and check that <code>TicketController</code> is in the same package as <code>TicketsApplication</code>.</p></details><details><summary>A word is red in the editor</summary><p>The import is missing. Click the word and press Alt+Enter (Option+Enter on a Mac), then choose <strong>Import class</strong>.</p></details><details><summary><code>';' expected</code></summary><p>You missed a semicolon. Look at the line in the message, and at the line above it.</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>What does <code>@GetMapping("/hello")</code> do?</summary><p>It connects GET requests for <code>/hello</code> to the method below it.</p></details><details><summary>Why must you restart after changing the code?</summary><p>The running app uses the code from when it started. Restarting builds and loads the new code.</p></details></section><label class="done"><input type="checkbox" id="done-4">I finished this lesson</label><nav class="pn" aria-label="Lesson 4"><a href="#lesson-3">Previous</a><a class="go" href="#lesson-5">Next: Java basics: variables</a></nav></article>
+<article id="lesson-5" data-t="Java basics: variables"><p class="where">Lesson 5 of 17</p><h2>Java basics: variables</h2><p>Before building real ticket APIs, you need a few Java basics. You will practise them in the same project, in a separate file that does not need the server.</p>
+<h3>Step 1: Create a practice file</h3>
+<p>Create a new Java class called <code>Practice</code> in the same package:</p>
+<figure class="code"><figcaption>Practice.java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>package com.example.tickets;
+
+public class Practice {
+
+    public static void main(String[] args) {
+        int ticketId = 101;
+        String customerName = "Ravi";
+        String issue = "Call dropped";
+        boolean open = true;
+        double waitMinutes = 4.5;
+
+        System.out.println("Ticket " + ticketId + " from " + customerName);
+        System.out.println("Issue: " + issue);
+        System.out.println("Open? " + open);
+        System.out.println("Waited " + waitMinutes + " minutes");
+    }
+}</code></pre></figure>
+<p>Click the green triangle next to <code>main</code> in <strong>this</strong> file and run it:</p>
+<figure class="code"><figcaption>Text<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>Ticket 101 from Ravi
+Issue: Call dropped
+Open? true
+Waited 4.5 minutes</code></pre></figure>
+<h3>Step 2: Understand it</h3>
+<p>A <strong>variable</strong> is a named box that holds a value. To create one, write the type, the name, <code>=</code> and the value.</p>
+<div class="scroll"><table><thead><tr><th>Type</th><th>Holds</th><th>Example</th></tr></thead><tbody><tr><td><code>int</code></td><td>Whole numbers</td><td><code>101</code></td></tr><tr><td><code>double</code></td><td>Numbers with a decimal point</td><td><code>4.5</code></td></tr><tr><td><code>boolean</code></td><td>Only <code>true</code> or <code>false</code></td><td><code>true</code></td></tr><tr><td><code>String</code></td><td>Text, in double quotes</td><td><code>"Ravi"</code></td></tr></tbody></table></div>
+<ul><li><code>System.out.println(...)</code> prints a line in the window at the bottom.</li><li><code>+</code> between texts joins them together.</li><li>Names start with a small letter, and each new word starts with a capital: <code>customerName</code>.</li></ul>
+<h3>Step 3: Change a value</h3>
+<p>You write the type only once, when you create the variable. After that you use just the name:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        ticketId = 102;
+        System.out.println(ticketId);</code></pre></figure>
+<h3>Exercise</h3>
+<p>Create variables for an agent's name and the number of calls taken today. Print a sentence like <code>Meena took 12 calls today</code>.</p>
+<details class="reveal"><summary>Show the solution</summary><div><figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        String agentName = "Meena";
+        int callsToday = 12;
+        System.out.println(agentName + " took " + callsToday + " calls today");</code></pre></figure></div></details>
+<section class="fix"><h3>If something goes wrong</h3><details><summary><code>incompatible types: String cannot be converted to int</code></summary><p>You put text in a number box, such as <code>int id = "101"</code>. Remove the quotes, or change the type to <code>String</code>.</p></details><details><summary>The server started instead of printing</summary><p>You ran <code>TicketsApplication</code>. Use the green triangle inside <code>Practice</code>.</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>Which type would you use for a phone number, and why?</summary><p><code>String</code>. You never do maths with it, and an <code>int</code> would lose a leading zero.</p></details><details><summary>What is the difference between <code>101</code> and <code>"101"</code>?</summary><p>The first is a number. The second is text that happens to contain digits.</p></details></section><label class="done"><input type="checkbox" id="done-5">I finished this lesson</label><nav class="pn" aria-label="Lesson 5"><a href="#lesson-4">Previous</a><a class="go" href="#lesson-6">Next: Java basics: decisions and loops</a></nav></article>
+<article id="lesson-6" data-t="Java basics: decisions and loops"><p class="where">Lesson 6 of 17</p><h2>Java basics: decisions and loops</h2><p>Programs become useful when they can decide and repeat.</p>
+<h3>Step 1: Decisions with if</h3>
+<p>Add this inside <code>main</code> in <code>Practice</code>, after your other lines:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        int priority = 1;
+
+        if (priority == 1) {
+            System.out.println("Urgent");
+        } else if (priority == 2) {
+            System.out.println("Normal");
+        } else {
+            System.out.println("Low");
+        }</code></pre></figure>
+<p>Read it like English: if priority is 1, print Urgent. Otherwise, if it is 2, print Normal. Otherwise, print Low. Run it, then change <code>1</code> to <code>2</code> and <code>3</code> and run it again.</p>
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td><code>==</code></td><td>is equal to</td></tr><tr><td><code>!=</code></td><td>is not equal to</td></tr><tr><td><code>&gt;</code> and <code>&lt;</code></td><td>greater than, less than</td></tr><tr><td><code>&amp;&amp;</code></td><td>and</td></tr><tr><td><code>||</code></td><td>or</td></tr></tbody></table></div>
+<p>One <code>=</code> <strong>puts</strong> a value in a variable. Two <code>==</code> <strong>compare</strong> two values.</p>
+<p>For text, use <code>.equals()</code> and not <code>==</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        String status = "OPEN";
+        if (status.equals("OPEN")) {
+            System.out.println("Ticket is open");
+        }</code></pre></figure>
+<h3>Step 2: Repeating with for</h3>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        for (int i = 1; i &lt;= 5; i++) {
+            System.out.println("Ticket number " + i);
+        }</code></pre></figure>
+<p>The brackets have three parts:</p>
+<ol><li><code>int i = 1</code> is where to start.</li><li><code>i &lt;= 5</code> means keep going while this is true.</li><li><code>i++</code> adds 1 after each round.</li></ol>
+<figure class="code"><figcaption>Text<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>Ticket number 1
+Ticket number 2
+Ticket number 3
+Ticket number 4
+Ticket number 5</code></pre></figure>
+<h3>Exercise</h3>
+<p>Print only the even ticket numbers from 1 to 10. You need a loop with an <code>if</code> inside it.</p>
+<details class="reveal"><summary>Hint</summary><div><p><code>i % 2</code> gives the remainder after dividing by 2. For even numbers the remainder is 0.</p></div></details>
+<details class="reveal"><summary>Show the solution</summary><div><figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        for (int i = 1; i &lt;= 10; i++) {
+            if (i % 2 == 0) {
+                System.out.println("Ticket " + i);
+            }
+        }</code></pre></figure>
+<p>It prints tickets 2, 4, 6, 8 and 10.</p></div></details>
+<section class="fix"><h3>If something goes wrong</h3><details><summary>The program never stops</summary><p>The loop condition is always true. Click the red square, then check that you have <code>i++</code> and the right comparison.</p></details><details><summary><code>variable priority is already defined</code></summary><p>You wrote the type twice for the same name. Remove <code>int</code> from the second one.</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>What is the difference between <code>=</code> and <code>==</code>?</summary><p><code>=</code> stores a value. <code>==</code> checks whether two values are equal.</p></details><details><summary>How many times does <code>for (int i = 0; i &lt; 3; i++)</code> run?</summary><p>Three times: when <code>i</code> is 0, 1 and 2.</p></details></section><label class="done"><input type="checkbox" id="done-6">I finished this lesson</label><nav class="pn" aria-label="Lesson 6"><a href="#lesson-5">Previous</a><a class="go" href="#lesson-7">Next: Java basics: methods</a></nav></article>
+<article id="lesson-7" data-t="Java basics: methods"><p class="where">Lesson 7 of 17</p><h2>Java basics: methods</h2><p>You already wrote one method: <code>hello()</code>. Now you will see how methods take input and give output.</p>
+<h3>Step 1: A method with input</h3>
+<p>Add this <strong>below</strong> the closing <code>}</code> of <code>main</code>, but before the last <code>}</code> of the class:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    static void printTicket(int id, String name) {
+        System.out.println("Ticket " + id + " from " + name);
+    }</code></pre></figure>
+<p>Then call it inside <code>main</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        printTicket(1, "Ravi");
+        printTicket(2, "Sita");</code></pre></figure>
+<figure class="code"><figcaption>Text<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>Ticket 1 from Ravi
+Ticket 2 from Sita</code></pre></figure>
+<ul><li><code>int id, String name</code> are <strong>parameters</strong>: the input the method needs.</li><li><code>void</code> means the method gives nothing back. It only does something.</li><li><code>static</code> lets <code>main</code> call the method directly. You need it only in this practice file.</li><li>You wrote the printing code once and used it twice. That is why methods exist.</li></ul>
+<h3>Step 2: A method with output</h3>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    static String priorityLabel(int priority) {
+        if (priority == 1) {
+            return "Urgent";
+        }
+        return "Normal";
+    }</code></pre></figure>
+<p>Call it in <code>main</code> and keep the answer in a variable:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        String label = priorityLabel(1);
+        System.out.println(label);</code></pre></figure>
+<ul><li><code>String</code> before the name says this method gives back text.</li><li><code>return</code> gives the answer and ends the method immediately. So if the priority is 1, the last line never runs.</li></ul>
+<h3>Exercise</h3>
+<p>Write a method <code>totalWait</code> that takes two whole numbers (minutes) and returns their sum. Print the result for 5 and 10.</p>
+<details class="reveal"><summary>Show the solution</summary><div><figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    static int totalWait(int first, int second) {
+        return first + second;
+    }</code></pre></figure>
+<p>In <code>main</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        System.out.println(totalWait(5, 10));</code></pre></figure>
+<p>It prints <code>15</code>.</p></div></details>
+<section class="fix"><h3>If something goes wrong</h3><details><summary><code>illegal start of expression</code></summary><p>You placed the method inside <code>main</code>. Methods cannot be inside other methods. Move it below the <code>}</code> that closes <code>main</code>.</p></details><details><summary><code>missing return statement</code></summary><p>The method promises an answer, but some path through it does not return one.</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>What does <code>void</code> mean?</summary><p>The method does not give anything back.</p></details><details><summary>In <code>hello()</code> from lesson 4, what was the return type, and where did the answer go?</summary><p><code>String</code>. Spring took the answer and sent it to the browser.</p></details></section><label class="done"><input type="checkbox" id="done-7">I finished this lesson</label><nav class="pn" aria-label="Lesson 7"><a href="#lesson-6">Previous</a><a class="go" href="#lesson-8">Next: Java basics: classes and objects</a></nav></article>
+<article id="lesson-8" data-t="Java basics: classes and objects"><p class="where">Lesson 8 of 17</p><h2>Java basics: classes and objects</h2><p>A ticket has an id, a customer name, an issue and a status. Four separate variables per ticket would soon be a mess. A <strong>class</strong> lets you group them.</p>
+<ul><li>A <strong>class</strong> is a blank form. It says what details a ticket has.</li><li>An <strong>object</strong> is one filled-in form. Ravi's ticket is one object, and Sita's is another.</li></ul>
+<h3>Step 1: Create the Ticket class</h3>
+<p>Create a new Java class called <code>Ticket</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>package com.example.tickets;
+
+public class Ticket {
+
+    private int id;
+    private String customerName;
+    private String issue;
+    private String status;
+}</code></pre></figure>
+<p>These variables are called <strong>fields</strong>. <code>private</code> means only code inside <code>Ticket</code> can touch them directly.</p>
+<h3>Step 2: Generate getters and setters</h3>
+<p>Other code still needs a controlled way to read and change the fields. A <strong>getter</strong> reads a field. A <strong>setter</strong> changes it.</p>
+<ol><li>Click on an empty line below <code>status</code>, inside the class.</li><li>Press <strong>Alt+Insert</strong> (Cmd+N on a Mac) and choose <strong>Getter and Setter</strong>.</li><li>Select all the fields (Ctrl+A) and click <strong>OK</strong>.</li></ol>
+<p>IntelliJ writes them for you. The file should now look like this:</p>
+<figure class="code"><figcaption>Ticket.java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>package com.example.tickets;
+
+public class Ticket {
+
+    private int id;
+    private String customerName;
+    private String issue;
+    private String status;
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+
+    public String getIssue() {
+        return issue;
+    }
+
+    public void setIssue(String issue) {
+        this.issue = issue;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+}</code></pre></figure>
+<p>In <code>this.id = id</code>, <code>this.id</code> is the object's own field, and <code>id</code> is the value that was passed in.</p>
+<h3>Step 3: Create objects</h3>
+<p>In the <code>main</code> method of <code>Practice</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        Ticket first = new Ticket();
+        first.setId(1);
+        first.setCustomerName("Ravi");
+        first.setIssue("Call dropped");
+
+        Ticket second = new Ticket();
+        second.setId(2);
+        second.setCustomerName("Sita");
+
+        System.out.println(first.getCustomerName());
+        System.out.println(second.getCustomerName());
+        System.out.println(second.getIssue());</code></pre></figure>
+<figure class="code"><figcaption>Text<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>Ravi
+Sita
+null</code></pre></figure>
+<ul><li><code>new Ticket()</code> creates a fresh, empty form.</li><li>The dot means "belonging to". <code>first.getCustomerName()</code> asks the first ticket for its name.</li><li>We never set Sita's issue, so it is <code>null</code>. <strong>null means "nothing here"</strong>.</li></ul>
+<h3>Exercise</h3>
+<p>Add a <code>priority</code> field (a whole number) to <code>Ticket</code>, with a getter and a setter. Set it to 1 on the first ticket and print it.</p>
+<details class="reveal"><summary>Show the solution</summary><div><p>In <code>Ticket</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    private int priority;
+
+    public int getPriority() {
+        return priority;
+    }
+
+    public void setPriority(int priority) {
+        this.priority = priority;
+    }</code></pre></figure>
+<p>In <code>Practice</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        first.setPriority(1);
+        System.out.println(first.getPriority());</code></pre></figure>
+<p>Keep this field. The rest of the course uses it.</p></div></details>
+<section class="fix"><h3>If something goes wrong</h3><details><summary><code>id has private access in Ticket</code></summary><p>You wrote <code>first.id</code>. Use <code>first.getId()</code> or <code>first.setId(1)</code>.</p></details><details><summary><code>NullPointerException</code></summary><p>You used the dot on something that is <code>null</code>. The message says which variable was empty.</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>What is the difference between a class and an object?</summary><p>The class is the blank form. An object is one filled-in form made from it with <code>new</code>.</p></details><details><summary>Why make fields private?</summary><p>So all changes go through methods. You can later add rules in one place, such as "status cannot be empty".</p></details></section><label class="done"><input type="checkbox" id="done-8">I finished this lesson</label><nav class="pn" aria-label="Lesson 8"><a href="#lesson-7">Previous</a><a class="go" href="#lesson-9">Next: Return a ticket as JSON</a></nav></article>
+<article id="lesson-9" data-t="Return a ticket as JSON"><p class="where">Lesson 9 of 17</p><h2>Return a ticket as JSON</h2><p>Your <code>/hello</code> API returned text. Real APIs return data. Now you will return a <code>Ticket</code> object.</p>
+<h3>Step 1: Add a sample ticket API</h3>
+<p>Add this method to <code>TicketController</code>, below <code>hello()</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    @GetMapping("/tickets/sample")
+    public Ticket sample() {
+        Ticket ticket = new Ticket();
+        ticket.setId(1);
+        ticket.setCustomerName("Ravi");
+        ticket.setIssue("Call dropped");
+        ticket.setStatus("OPEN");
+        return ticket;
+    }</code></pre></figure>
+<p>The return type is now <code>Ticket</code>, your own class.</p>
+<h3>Step 2: Run and test</h3>
+<p>Restart <code>TicketsApplication</code> and open <code>http://localhost:8080/tickets/sample</code>:</p>
+<figure class="code"><figcaption>JSON<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>{"customerName":"Ravi","id":1,"issue":"Call dropped","priority":0,"status":"OPEN"}</code></pre></figure>
+<p>You never wrote any JSON. Spring called each getter and built it for you. <code>getCustomerName()</code> became <code>"customerName"</code>. The order of the fields does not matter.</p>
+<p>Notice <code>"priority":0</code>. We did not set it, and an empty <code>int</code> is 0, not null.</p>
+<h3>Step 3: Do the same in Postman</h3>
+<ol><li>Open Postman and click <strong>+</strong> for a new request.</li><li>Leave the type as <strong>GET</strong>.</li><li>Enter <code>http://localhost:8080/tickets/sample</code> and click <strong>Send</strong>.</li><li>Look at the answer at the bottom, and at the status <strong>200 OK</strong> beside it.</li></ol>
+<p><strong>200</strong> means it worked. Every response has a status code, and you will meet others soon.</p>
+<h3>Exercise</h3>
+<p>Change the sample ticket to have priority 2 and your own name. Before you press Send, say what the JSON will look like.</p>
+<details class="reveal"><summary>Show the solution</summary><div><figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        ticket.setCustomerName("Your name");
+        ticket.setPriority(2);</code></pre></figure></div></details>
+<section class="fix"><h3>If something goes wrong</h3><details><summary>The JSON is empty or a field is missing</summary><p>The getters are missing in <code>Ticket</code>. Generate them again (lesson 8, step 2).</p></details><details><summary>Postman says <code>ECONNREFUSED</code> or "Could not send request"</summary><p>The app is not running. Start it and try again.</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>Who turned the Ticket object into JSON?</summary><p>Spring did, by calling the getters.</p></details><details><summary>What does status 200 mean?</summary><p>The request was successful.</p></details></section><label class="done"><input type="checkbox" id="done-9">I finished this lesson</label><nav class="pn" aria-label="Lesson 9"><a href="#lesson-8">Previous</a><a class="go" href="#lesson-10">Next: Add and view tickets</a></nav></article>
+<article id="lesson-10" data-t="Add and view tickets"><p class="where">Lesson 10 of 17</p><h2>Add and view tickets</h2><p>A sample ticket is not enough. Now the user will send tickets, and the app will remember them.</p>
+<h3>The idea: a list</h3>
+<p>A <strong>List</strong> holds many items in order. <code>List&lt;Ticket&gt;</code> means "a list that holds only tickets". <code>ArrayList</code> is the most common kind of list.</p>
+<div class="scroll"><table><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody><tr><td><code>tickets.add(ticket)</code></td><td>Adds an item</td></tr><tr><td><code>tickets.size()</code></td><td>Tells how many items there are</td></tr><tr><td><code>tickets.remove(ticket)</code></td><td>Removes an item</td></tr></tbody></table></div>
+<h3>Step 1: Write the APIs</h3>
+<p>Delete the <code>sample()</code> method and make <code>TicketController</code> look like this:</p>
+<figure class="code"><figcaption>TicketController.java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>package com.example.tickets;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class TicketController {
+
+    private List&lt;Ticket&gt; tickets = new ArrayList&lt;&gt;();
+    private int nextId = 1;
+
+    @GetMapping("/hello")
+    public String hello() {
+        return "Hello from my first API";
+    }
+
+    @PostMapping("/tickets")
+    public Ticket add(@RequestBody Ticket ticket) {
+        ticket.setId(nextId);
+        nextId++;
+        ticket.setStatus("OPEN");
+        tickets.add(ticket);
+        return ticket;
+    }
+
+    @GetMapping("/tickets")
+    public List&lt;Ticket&gt; getAll() {
+        return tickets;
+    }
+}</code></pre></figure>
+<h3>Step 2: Understand the new parts</h3>
+<ul><li><code>tickets</code> and <code>nextId</code> are fields, so they keep their values between requests.</li><li><code>@PostMapping</code> answers <strong>POST</strong> requests. GET reads data. POST sends new data.</li><li><code>@RequestBody Ticket ticket</code> means "take the JSON that was sent and turn it into a Ticket object".</li><li>The server chooses the id and the status, not the user. That avoids two tickets with the same id.</li><li><code>nextId++</code> adds 1, so the next ticket gets the next number.</li><li>Both methods use the path <code>/tickets</code>. Spring picks one by the request type, GET or POST.</li></ul>
+<h3>Step 3: Test the POST</h3>
+<p>Restart the app. In Postman:</p>
+<ol><li>Change the type from GET to <strong>POST</strong>.</li><li>Enter <code>http://localhost:8080/tickets</code>.</li><li>Open the <strong>Body</strong> tab, choose <strong>raw</strong>, and choose <strong>JSON</strong> in the list on the right.</li><li>Paste this and click <strong>Send</strong>:</li></ol>
+<figure class="code"><figcaption>JSON<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>{ "customerName": "Ravi", "issue": "Call dropped", "priority": 1 }</code></pre></figure>
+<p>You get the saved ticket back, now with an id and a status:</p>
+<figure class="code"><figcaption>JSON<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>{"customerName":"Ravi","id":1,"issue":"Call dropped","priority":1,"status":"OPEN"}</code></pre></figure>
+<p>Send another one:</p>
+<figure class="code"><figcaption>JSON<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>{ "customerName": "Sita", "issue": "No sound" }</code></pre></figure>
+<p>Now send a <strong>GET</strong> to <code>http://localhost:8080/tickets</code>. You see both tickets inside <code>[ ]</code>. Square brackets mean a list.</p>
+<h3>Exercise</h3>
+<ol><li>Add a GET API at <code>/tickets/count</code> that returns how many tickets there are.</li><li>Then restart the app and call it again. What is the number, and why?</li></ol>
+<details class="reveal"><summary>Show the solution</summary><div><figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    @GetMapping("/tickets/count")
+    public int count() {
+        return tickets.size();
+    }</code></pre></figure>
+<p>After a restart it returns <code>0</code>. The list lives in the computer's memory, and memory is cleared when the app stops. You will fix this with a database in lesson 15.</p></div></details>
+<section class="fix"><h3>If something goes wrong</h3><details><summary>Status 415 Unsupported Media Type</summary><p>Postman sent plain text. In Body → raw, change <strong>Text</strong> to <strong>JSON</strong>.</p></details><details><summary>Status 400 Bad Request</summary><p>The JSON is broken. Check for a missing comma, quote or bracket.</p></details><details><summary>Status 405 Method Not Allowed</summary><p>The path is right, but the type is wrong. Check GET or POST.</p></details><details><summary>IntelliJ offers two choices for <code>List</code></summary><p>Choose <code>java.util.List</code>, not <code>java.awt.List</code>.</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>What is the difference between GET and POST?</summary><p>GET reads data. POST sends new data to be created.</p></details><details><summary>What does <code>@RequestBody</code> do?</summary><p>It turns the JSON in the request into a Java object.</p></details><details><summary>Why do the tickets disappear after a restart?</summary><p>They are kept only in memory.</p></details></section><label class="done"><input type="checkbox" id="done-10">I finished this lesson</label><nav class="pn" aria-label="Lesson 10"><a href="#lesson-9">Previous</a><a class="go" href="#lesson-11">Next: Find one ticket</a></nav></article>
+<article id="lesson-11" data-t="Find one ticket"><p class="where">Lesson 11 of 17</p><h2>Find one ticket</h2><p>Now you will find a ticket by its id, using a loop and an <code>if</code> in real work.</p>
+<h3>Step 1: Add the API</h3>
+<p>Add this to <code>TicketController</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    @GetMapping("/tickets/{id}")
+    public Ticket getById(@PathVariable int id) {
+        for (Ticket ticket : tickets) {
+            if (ticket.getId() == id) {
+                return ticket;
+            }
+        }
+        return null;
+    }</code></pre></figure>
+<p><code>PathVariable</code> will be red. Click it and press Alt+Enter to import it.</p>
+<h3>Step 2: Understand it</h3>
+<ul><li><code>{id}</code> in the path is a blank that the user fills in. In <code>/tickets/2</code>, the id is 2.</li><li><code>@PathVariable int id</code> takes that value from the path and gives it to the method.</li><li><code>for (Ticket ticket : tickets)</code> reads as "for each ticket in tickets". It is a simpler loop for lists.</li><li>When the id matches, <code>return</code> sends that ticket and stops looking.</li><li>If the loop ends with no match, we return <code>null</code>, meaning nothing was found.</li></ul>
+<h3>Step 3: Test it</h3>
+<p>Restart, add two tickets with POST again, then send:</p>
+<div class="scroll"><table><thead><tr><th>Request</th><th>Result</th></tr></thead><tbody><tr><td>GET <code>/tickets/2</code></td><td>Sita's ticket</td></tr><tr><td>GET <code>/tickets/99</code></td><td>An empty answer, but status 200</td></tr><tr><td>GET <code>/tickets/abc</code></td><td>Status 400, because <code>abc</code> is not a number</td></tr></tbody></table></div>
+<p>Look at the second one. The ticket does not exist, but the server says 200, "all good". That is misleading. You will fix it in lesson 14.</p>
+<h3>Exercise</h3>
+<p>Add a GET API at <code>/tickets/status/{status}</code> that returns <strong>all</strong> tickets with that status. <code>/tickets/status/OPEN</code> should return every open ticket.</p>
+<details class="reveal"><summary>Hint</summary><div><p>Create a new empty list. Loop through all tickets, and when the status matches, add the ticket to the new list. Return the new list after the loop. Remember that text is compared with <code>.equals()</code>.</p></div></details>
+<details class="reveal"><summary>Show the solution</summary><div><figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    @GetMapping("/tickets/status/{status}")
+    public List&lt;Ticket&gt; getByStatus(@PathVariable String status) {
+        List&lt;Ticket&gt; result = new ArrayList&lt;&gt;();
+        for (Ticket ticket : tickets) {
+            if (ticket.getStatus().equals(status)) {
+                result.add(ticket);
+            }
+        }
+        return result;
+    }</code></pre></figure></div></details>
+<section class="fix"><h3>If something goes wrong</h3><details><summary>It always returns only one ticket</summary><p>Your <code>return</code> is inside the loop. Move it below the loop's closing <code>}</code>.</p></details><details><summary><code>/tickets/status/open</code> returns an empty list</summary><p><code>"open"</code> and <code>"OPEN"</code> are different texts. Use capitals, or compare with <code>.equalsIgnoreCase()</code>.</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>In <code>/tickets/7</code>, how does the 7 reach your method?</summary><p><code>{id}</code> in the path captures it, and <code>@PathVariable</code> passes it to the parameter.</p></details><details><summary>Why does this exercise need a new list when <code>getById</code> did not?</summary><p>Many tickets can have the same status, so we must collect all the matches.</p></details></section><label class="done"><input type="checkbox" id="done-11">I finished this lesson</label><nav class="pn" aria-label="Lesson 11"><a href="#lesson-10">Previous</a><a class="go" href="#lesson-12">Next: Split the code: controller and service</a></nav></article>
+<article id="lesson-12" data-t="Split the code: controller and service"><p class="where">Lesson 12 of 17</p><h2>Split the code: controller and service</h2><p>Your controller now does two jobs. It receives requests, and it holds the ticket logic. In real projects these are kept apart.</p>
+<div class="scroll"><table><thead><tr><th>Class</th><th>Its job</th><th>In the restaurant</th></tr></thead><tbody><tr><td>Controller</td><td>Receives the request, returns the response</td><td>Waiter</td></tr><tr><td>Service</td><td>Does the thinking: rules and logic</td><td>Kitchen</td></tr></tbody></table></div>
+<p>This makes each file smaller, and you can change the logic without touching the web part.</p>
+<h3>Step 1: Create the service</h3>
+<p>Create a new class called <code>TicketService</code>:</p>
+<figure class="code"><figcaption>TicketService.java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>package com.example.tickets;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class TicketService {
+
+    private List&lt;Ticket&gt; tickets = new ArrayList&lt;&gt;();
+    private int nextId = 1;
+
+    public Ticket add(Ticket ticket) {
+        ticket.setId(nextId);
+        nextId++;
+        ticket.setStatus("OPEN");
+        tickets.add(ticket);
+        return ticket;
+    }
+
+    public List&lt;Ticket&gt; getAll() {
+        return tickets;
+    }
+
+    public Ticket getById(int id) {
+        for (Ticket ticket : tickets) {
+            if (ticket.getId() == id) {
+                return ticket;
+            }
+        }
+        return null;
+    }
+
+    public List&lt;Ticket&gt; getByStatus(String status) {
+        List&lt;Ticket&gt; result = new ArrayList&lt;&gt;();
+        for (Ticket ticket : tickets) {
+            if (ticket.getStatus().equals(status)) {
+                result.add(ticket);
+            }
+        }
+        return result;
+    }
+
+    public int count() {
+        return tickets.size();
+    }
+}</code></pre></figure>
+<p>It is the same logic you already wrote, without any web annotations.</p>
+<h3>Step 2: Make the controller simple</h3>
+<p>Replace <code>TicketController</code> with this:</p>
+<figure class="code"><figcaption>TicketController.java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>package com.example.tickets;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class TicketController {
+
+    private final TicketService service;
+
+    public TicketController(TicketService service) {
+        this.service = service;
+    }
+
+    @PostMapping("/tickets")
+    public Ticket add(@RequestBody Ticket ticket) {
+        return service.add(ticket);
+    }
+
+    @GetMapping("/tickets")
+    public List&lt;Ticket&gt; getAll() {
+        return service.getAll();
+    }
+
+    @GetMapping("/tickets/{id}")
+    public Ticket getById(@PathVariable int id) {
+        return service.getById(id);
+    }
+
+    @GetMapping("/tickets/status/{status}")
+    public List&lt;Ticket&gt; getByStatus(@PathVariable String status) {
+        return service.getByStatus(status);
+    }
+
+    @GetMapping("/tickets/count")
+    public int count() {
+        return service.count();
+    }
+}</code></pre></figure>
+<h3>Step 3: Understand the new parts</h3>
+<ul><li><code>@Service</code> tells Spring "create one object of this class and keep it ready".</li><li><code>public TicketController(TicketService service)</code> is a <strong>constructor</strong>. It has the same name as the class and no return type. It runs once, when the object is created.</li><li>Nobody wrote <code>new TicketService()</code>. Spring sees that the controller needs one and hands it over. This is called <strong>dependency injection</strong>.</li><li><code>final</code> means the field is set once and never replaced.</li></ul>
+<h3>Step 4: Test it</h3>
+<p>Restart and repeat your earlier requests. Everything should behave exactly as before. Improving the code without changing what it does is called <strong>refactoring</strong>.</p>
+<h3>Exercise</h3>
+<p>Remove the line <code>@Service</code>, run the app, and read the error. Then put it back.</p>
+<details class="reveal"><summary>Show what happens</summary><div><p>The app refuses to start. The message says that the controller <strong>required a bean of type <code>TicketService</code> that could not be found</strong>. A <strong>bean</strong> is an object that Spring creates and manages. Without <code>@Service</code>, Spring does not know it should create one.</p></div></details>
+<section class="fix"><h3>If something goes wrong</h3><details><summary><code>required a bean of type ... could not be found</code></summary><p><code>@Service</code> is missing, or the class is in a different package.</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>What is the controller's job, and what is the service's job?</summary><p>The controller handles the request and response. The service handles the logic.</p></details><details><summary>What is dependency injection, in simple words?</summary><p>A class says what it needs, and Spring provides it, instead of the class creating it with <code>new</code>.</p></details></section><label class="done"><input type="checkbox" id="done-12">I finished this lesson</label><nav class="pn" aria-label="Lesson 12"><a href="#lesson-11">Previous</a><a class="go" href="#lesson-13">Next: Close and delete tickets</a></nav></article>
+<article id="lesson-13" data-t="Close and delete tickets"><p class="where">Lesson 13 of 17</p><h2>Close and delete tickets</h2><p>You can create and read tickets. Now you will update and delete them. Together these four actions are called <strong>CRUD</strong>: Create, Read, Update, Delete.</p>
+<div class="scroll"><table><thead><tr><th>Action</th><th>Request type</th><th>Our API</th></tr></thead><tbody><tr><td>Create</td><td>POST</td><td><code>/tickets</code></td></tr><tr><td>Read</td><td>GET</td><td><code>/tickets</code> and <code>/tickets/{id}</code></td></tr><tr><td>Update</td><td>PUT</td><td><code>/tickets/{id}/close</code></td></tr><tr><td>Delete</td><td>DELETE</td><td><code>/tickets/{id}</code></td></tr></tbody></table></div>
+<h3>Step 1: Add the logic to the service</h3>
+<p>Add these to <code>TicketService</code>, before the last <code>}</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    public Ticket close(int id) {
+        Ticket ticket = getById(id);
+        ticket.setStatus("CLOSED");
+        return ticket;
+    }
+
+    public void delete(int id) {
+        Ticket ticket = getById(id);
+        tickets.remove(ticket);
+    }</code></pre></figure>
+<p>Both reuse <code>getById</code>, so the search code is written only once.</p>
+<h3>Step 2: Add the APIs to the controller</h3>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    @PutMapping("/tickets/{id}/close")
+    public Ticket close(@PathVariable int id) {
+        return service.close(id);
+    }
+
+    @DeleteMapping("/tickets/{id}")
+    public void delete(@PathVariable int id) {
+        service.delete(id);
+    }</code></pre></figure>
+<p>Use Alt+Enter to import <code>PutMapping</code> and <code>DeleteMapping</code>.</p>
+<h3>Step 3: Test it</h3>
+<p>Restart and add two tickets. Then in Postman:</p>
+<ol><li>Send <strong>PUT</strong> to <code>http://localhost:8080/tickets/1/close</code>. No body is needed. The status becomes <code>CLOSED</code>.</li><li>Send <strong>DELETE</strong> to <code>http://localhost:8080/tickets/2</code>. The answer is empty, with status 200.</li><li>Send <strong>GET</strong> to <code>http://localhost:8080/tickets</code>. Only ticket 1 is left.</li></ol>
+<h3>Exercise</h3>
+<ol><li>Without looking at the code above, add a PUT API <code>/tickets/{id}/reopen</code> that sets the status back to <code>OPEN</code>. You need one method in each class.</li><li>Then try to close ticket 99, which does not exist. What status do you get? Look in the IntelliJ window for the reason.</li></ol>
+<details class="reveal"><summary>Show the solution</summary><div><p>In <code>TicketService</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    public Ticket reopen(int id) {
+        Ticket ticket = getById(id);
+        ticket.setStatus("OPEN");
+        return ticket;
+    }</code></pre></figure>
+<p>In <code>TicketController</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    @PutMapping("/tickets/{id}/reopen")
+    public Ticket reopen(@PathVariable int id) {
+        return service.reopen(id);
+    }</code></pre></figure>
+<p>Closing ticket 99 gives <strong>500 Internal Server Error</strong>. The log shows a <code>NullPointerException</code>. <code>getById</code> returned <code>null</code>, and then we called <code>.setStatus()</code> on nothing. The next lesson fixes this.</p></div></details>
+<section class="check"><h3>Check yourself</h3><details><summary>What does CRUD stand for?</summary><p>Create, Read, Update, Delete.</p></details><details><summary>Why can GET <code>/tickets/1</code> and DELETE <code>/tickets/1</code> use the same path?</summary><p>Spring looks at the request type as well as the path.</p></details></section><label class="done"><input type="checkbox" id="done-13">I finished this lesson</label><nav class="pn" aria-label="Lesson 13"><a href="#lesson-12">Previous</a><a class="go" href="#lesson-14">Next: Handle errors properly</a></nav></article>
+<article id="lesson-14" data-t="Handle errors properly"><p class="where">Lesson 14 of 17</p><h2>Handle errors properly</h2><p>Right now a missing ticket gives an empty 200 or a confusing 500. A good API tells the caller clearly what went wrong.</p>
+<div class="scroll"><table><thead><tr><th>Code</th><th>Meaning</th><th>Whose problem</th></tr></thead><tbody><tr><td>200</td><td>OK</td><td>Nobody's</td></tr><tr><td>400</td><td>Bad request: the data sent is wrong</td><td>The caller's</td></tr><tr><td>404</td><td>Not found</td><td>The caller asked for something that does not exist</td></tr><tr><td>500</td><td>Internal server error</td><td>Ours: the code crashed</td></tr></tbody></table></div>
+<h3>The idea: exceptions</h3>
+<p>An <strong>exception</strong> is Java's way of saying "I cannot continue". When code <strong>throws</strong> one, the method stops immediately, and so does whoever called it, unless someone handles it. Here, Spring handles it and turns it into an error response.</p>
+<h3>Step 1: Create your own exception</h3>
+<p>Create a class called <code>TicketNotFoundException</code>:</p>
+<figure class="code"><figcaption>TicketNotFoundException.java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>package com.example.tickets;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(HttpStatus.NOT_FOUND)
+public class TicketNotFoundException extends RuntimeException {
+
+    public TicketNotFoundException(int id) {
+        super("Ticket not found: " + id);
+    }
+}</code></pre></figure>
+<ul><li><code>extends RuntimeException</code> means "this is a kind of RuntimeException". Our class gets everything that one can do. This is called <strong>inheritance</strong>.</li><li><code>super(...)</code> passes the message to the parent class.</li><li><code>@ResponseStatus(HttpStatus.NOT_FOUND)</code> tells Spring to answer with 404.</li></ul>
+<h3>Step 2: Throw it</h3>
+<p>In <code>getById</code> in <code>TicketService</code>, replace <code>return null;</code> with:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        throw new TicketNotFoundException(id);</code></pre></figure>
+<p>Because <code>close</code>, <code>reopen</code> and <code>delete</code> all use <code>getById</code>, this one change fixes all of them.</p>
+<h3>Step 3: Show the message</h3>
+<p>Spring hides error messages by default. For learning, turn them on by adding this line to <code>application.properties</code>:</p>
+<figure class="code"><figcaption>Text<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>spring.web.error.include-message=always</code></pre></figure>
+<h3>Step 4: Test it</h3>
+<p>Restart and send GET <code>/tickets/99</code>. The status is now <strong>404</strong>, and the answer explains why:</p>
+<figure class="code"><figcaption>JSON<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>{
+  "timestamp": "2026-12-29T07:35:38.071Z",
+  "status": 404,
+  "error": "Not Found",
+  "message": "Ticket not found: 99",
+  "path": "/tickets/99"
+}</code></pre></figure>
+<h3>Exercise</h3>
+<p>A ticket without an issue makes no sense. If <code>issue</code> is missing or blank, answer with <strong>400</strong> and the message <code>Issue is required</code>.</p>
+<details class="reveal"><summary>Hint</summary><div><p>Create <code>InvalidTicketException</code> like the one above, with <code>HttpStatus.BAD_REQUEST</code> and a <code>String message</code> parameter. Check the issue at the top of <code>add</code> in the service. <code>text.isBlank()</code> is true when a text is empty or only spaces. Check for <code>null</code> first.</p></div></details>
+<details class="reveal"><summary>Show the solution</summary><div><figure class="code"><figcaption>InvalidTicketException.java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>package com.example.tickets;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(HttpStatus.BAD_REQUEST)
+public class InvalidTicketException extends RuntimeException {
+
+    public InvalidTicketException(String message) {
+        super(message);
+    }
+}</code></pre></figure>
+<p>At the top of <code>add</code> in <code>TicketService</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>        if (ticket.getIssue() == null || ticket.getIssue().isBlank()) {
+            throw new InvalidTicketException("Issue is required");
+        }</code></pre></figure>
+<p>Why <code>null</code> first? With <code>||</code>, Java stops as soon as the first part is true. So <code>isBlank()</code> is never called on <code>null</code>. The next lesson uses this class, so add it now.</p></div></details>
+<section class="fix"><h3>If something goes wrong</h3><details><summary>The message is empty in the response</summary><p>Check the spelling of the line in <code>application.properties</code>, and restart.</p></details><details><summary><code>missing return statement</code> in <code>getById</code></summary><p>The <code>throw</code> line must come after the loop's closing <code>}</code>, where <code>return null;</code> was.</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>What is the difference between 404 and 500?</summary><p>404: the thing asked for does not exist. 500: our code crashed.</p></details><details><summary>What happens to the rest of a method after <code>throw</code>?</summary><p>It does not run. The method stops there.</p></details></section><label class="done"><input type="checkbox" id="done-14">I finished this lesson</label><nav class="pn" aria-label="Lesson 14"><a href="#lesson-13">Previous</a><a class="go" href="#lesson-15">Next: Save tickets in a database</a></nav></article>
+<article id="lesson-15" data-t="Save tickets in a database"><p class="where">Lesson 15 of 17</p><h2>Save tickets in a database</h2><p>Tickets still disappear on every restart. A <strong>database</strong> keeps data in files on the disk, in tables with rows and columns.</p>
+<p>You will use <strong>H2</strong>, a small database that runs inside your app, so there is nothing to install. The same Java code later works with MySQL or PostgreSQL by changing the settings and the driver.</p>
+<p>A new layer joins the team:</p>
+<div class="scroll"><table><thead><tr><th>Class</th><th>Its job</th><th>In the restaurant</th></tr></thead><tbody><tr><td>Controller</td><td>Request and response</td><td>Waiter</td></tr><tr><td>Service</td><td>Logic</td><td>Kitchen</td></tr><tr><td>Repository</td><td>Talks to the database</td><td>Store room keeper</td></tr></tbody></table></div>
+<h3>Step 1: Add the dependencies</h3>
+<p>Stop the app. Open <code>pom.xml</code>, find the line <code>&lt;dependencies&gt;</code>, and paste this just below it:</p>
+<figure class="code"><figcaption>pom.xml<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>		&lt;dependency&gt;
+			&lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+			&lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
+		&lt;/dependency&gt;
+		&lt;dependency&gt;
+			&lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+			&lt;artifactId&gt;spring-boot-h2console&lt;/artifactId&gt;
+		&lt;/dependency&gt;
+		&lt;dependency&gt;
+			&lt;groupId&gt;com.h2database&lt;/groupId&gt;
+			&lt;artifactId&gt;h2&lt;/artifactId&gt;
+			&lt;scope&gt;runtime&lt;/scope&gt;
+		&lt;/dependency&gt;</code></pre></figure>
+<p>A small Maven icon appears at the top right of the editor. Click it to download them, and wait for it to finish.</p>
+<p><strong>JPA</strong> is the Java standard for saving objects in tables. It writes the SQL for you.</p>
+<h3>Step 2: Add the settings</h3>
+<p>Make <code>application.properties</code> look like this:</p>
+<figure class="code"><figcaption>application.properties<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>spring.application.name=tickets
+spring.web.error.include-message=always
+
+spring.datasource.url=jdbc:h2:file:./data/tickets
+spring.datasource.username=sa
+spring.datasource.password=
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.h2.console.enabled=true</code></pre></figure>
+<ul><li><code>datasource.url</code> says where the database is: a file in a <code>data</code> folder inside your project.</li><li><code>ddl-auto=update</code> creates or updates the table to match your class. It is good for learning. Real projects manage table changes more carefully.</li><li><code>show-sql=true</code> prints the SQL, so you can see what JPA does.</li></ul>
+<h3>Step 3: Turn Ticket into a table</h3>
+<p>At the top of <code>Ticket</code>, add the imports and annotations. The fields, getters and setters stay the same.</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>package com.example.tickets;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+@Entity
+public class Ticket {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;</code></pre></figure>
+<ul><li><code>@Entity</code> means "store objects of this class in a table". Each field becomes a column, and each ticket becomes a row.</li><li><code>@Id</code> marks the column that identifies each row.</li><li><code>@GeneratedValue</code> lets the database choose the next id.</li></ul>
+<h3>Step 4: Create the repository</h3>
+<p>This time choose <strong>Interface</strong> instead of Class when you create it, and name it <code>TicketRepository</code>:</p>
+<figure class="code"><figcaption>TicketRepository.java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>package com.example.tickets;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface TicketRepository extends JpaRepository&lt;Ticket, Integer&gt; {
+
+    List&lt;Ticket&gt; findByStatus(String status);
+}</code></pre></figure>
+<ul><li>An <strong>interface</strong> is a list of what can be done, without the code that does it. Spring writes that code for you when the app starts.</li><li><code>JpaRepository&lt;Ticket, Integer&gt;</code> means "for Ticket objects, whose id is a whole number". You get <code>save</code>, <code>findAll</code>, <code>findById</code>, <code>delete</code> and <code>count</code> for free.</li><li><code>findByStatus</code> works because of its name. Spring reads "find by status" and builds the query.</li></ul>
+<h3>Step 5: Use it in the service</h3>
+<p>Replace <code>TicketService</code> with this. The list, <code>nextId</code> and the loops are gone:</p>
+<figure class="code"><figcaption>TicketService.java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>package com.example.tickets;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class TicketService {
+
+    private final TicketRepository repository;
+
+    public TicketService(TicketRepository repository) {
+        this.repository = repository;
+    }
+
+    public Ticket add(Ticket ticket) {
+        if (ticket.getIssue() == null || ticket.getIssue().isBlank()) {
+            throw new InvalidTicketException("Issue is required");
+        }
+        ticket.setId(0);
+        ticket.setStatus("OPEN");
+        return repository.save(ticket);
+    }
+
+    public List&lt;Ticket&gt; getAll() {
+        return repository.findAll();
+    }
+
+    public Ticket getById(int id) {
+        return repository.findById(id)
+                .orElseThrow(() -&gt; new TicketNotFoundException(id));
+    }
+
+    public List&lt;Ticket&gt; getByStatus(String status) {
+        return repository.findByStatus(status);
+    }
+
+    public long count() {
+        return repository.count();
+    }
+
+    public Ticket close(int id) {
+        Ticket ticket = getById(id);
+        ticket.setStatus("CLOSED");
+        return repository.save(ticket);
+    }
+
+    public Ticket reopen(int id) {
+        Ticket ticket = getById(id);
+        ticket.setStatus("OPEN");
+        return repository.save(ticket);
+    }
+
+    public void delete(int id) {
+        Ticket ticket = getById(id);
+        repository.delete(ticket);
+    }
+}</code></pre></figure>
+<ul><li><code>setId(0)</code> means "this is a new ticket", so the database gives it an id, even if the caller sent one.</li><li><code>findById</code> may find nothing. <code>.orElseThrow(...)</code> means "give me the ticket, or throw this exception".</li><li><code>() -&gt; new TicketNotFoundException(id)</code> is a <strong>lambda</strong>: a tiny method without a name, which runs only if it is needed.</li></ul>
+<p>In <code>TicketController</code>, make one change. The repository counts with <code>long</code>, a bigger whole number than <code>int</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    public long count() {</code></pre></figure>
+<p>Nothing else in the controller changes. That is the benefit of splitting the layers.</p>
+<h3>Step 6: Test it</h3>
+<ol><li>Restart the app and add two tickets.</li><li>Look at the IntelliJ window. You can see SQL lines starting with <code>insert into ticket</code>.</li><li><strong>Restart the app</strong> and send GET <code>/tickets</code>. The tickets are still there.</li></ol>
+<h3>Step 7: Look inside the database</h3>
+<ol><li>While the app is running, open <code>http://localhost:8080/h2-console</code>.</li><li>Set <strong>JDBC URL</strong> to <code>jdbc:h2:file:./data/tickets</code>, <strong>User Name</strong> to <code>sa</code>, and leave the password empty.</li><li>Click <strong>Connect</strong>, type this and click <strong>Run</strong>:</li></ol>
+<figure class="code"><figcaption>SQL<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>SELECT * FROM TICKET;</code></pre></figure>
+<p>These rows are your tickets.</p>
+<h3>Exercise</h3>
+<p>Send a POST in Postman, then run the SELECT again and find the new row. Next, close that ticket with PUT and run it once more. Which column changed?</p>
+<details class="reveal"><summary>Show the answer</summary><div><p>The <code>STATUS</code> column changed from <code>OPEN</code> to <code>CLOSED</code>. In the IntelliJ window you can also see the <code>update ticket</code> SQL that did it.</p></div></details>
+<section class="fix"><h3>If something goes wrong</h3><details><summary>Red code after editing <code>pom.xml</code></summary><p>Maven has not loaded the new dependencies. Right-click <code>pom.xml</code> and choose <strong>Maven → Sync Project</strong> (or <strong>Reload project</strong>).</p></details><details><summary><code>Database may be already in use</code></summary><p>Two copies of the app are running. Stop both and start one.</p></details><details><summary>A message that <code>Ticket</code> has no identifier</summary><p>You imported the wrong <code>Id</code>. It must be <code>jakarta.persistence.Id</code>.</p></details><details><summary>The H2 console says the database was not found</summary><p>The JDBC URL must match <code>application.properties</code> exactly.</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>What does <code>@Entity</code> do?</summary><p>It tells JPA to store objects of the class as rows in a table.</p></details><details><summary>Who wrote the code for <code>findAll()</code>?</summary><p>Spring Data. We only wrote an interface.</p></details><details><summary>Why did the controller hardly change?</summary><p>It only talks to the service, so it does not know how tickets are stored.</p></details></section><label class="done"><input type="checkbox" id="done-15">I finished this lesson</label><nav class="pn" aria-label="Lesson 15"><a href="#lesson-14">Previous</a><a class="go" href="#lesson-16">Next: Watch a request travel through the code</a></nav></article>
+<article id="lesson-16" data-t="Watch a request travel through the code"><p class="where">Lesson 16 of 17</p><h2>Watch a request travel through the code</h2><p>This is the most important lesson. You will pause the app and follow one request through every layer.</p>
+<h3>Step 1: Set breakpoints</h3>
+<p>A <strong>breakpoint</strong> pauses the app at a line. Click in the narrow space beside the line numbers, and a red dot appears. Set two:</p>
+<ol><li>In <code>TicketController</code>: the line <code>return service.add(ticket);</code></li><li>In <code>TicketService</code>: the line <code>return repository.save(ticket);</code></li></ol>
+<h3>Step 2: Run in debug mode</h3>
+<p>Stop the app. Click the <strong>bug icon</strong> instead of the green triangle.</p>
+<h3>Step 3: Send a request and follow it</h3>
+<p>In Postman, POST a new ticket. Postman keeps waiting, because your app is paused. In IntelliJ:</p>
+<ol><li>You are stopped in the <strong>controller</strong>. Look at the <code>ticket</code> variable below. The JSON is already a Java object, and its id is 0.</li><li>Press <strong>F9</strong> (Resume) to go to the next breakpoint.</li><li>You are stopped in the <strong>service</strong>. The status is now <code>OPEN</code>, but the id is still 0.</li><li>Press <strong>F8</strong> (Step Over) to run this one line. The <code>insert</code> SQL appears in the console, because the <strong>repository</strong> has saved the ticket.</li><li>Press <strong>F9</strong> again. Postman receives the response, now with a real id.</li></ol>
+<p>On a Mac, the buttons in the debug window do the same as these keys.</p>
+<h3>The full journey</h3>
+<ol><li>Postman sends <code>POST /tickets</code> with JSON.</li><li>Tomcat receives it on port 8080 and gives it to Spring.</li><li>Spring finds the matching <code>@PostMapping</code> and turns the JSON into a <code>Ticket</code>.</li><li>The controller calls the service.</li><li>The service checks the issue, sets the status and calls the repository.</li><li>The repository runs the SQL, and the database saves the row and creates the id.</li><li>The ticket travels back: repository, service, controller.</li><li>Spring turns it into JSON and sends it with status 200.</li></ol>
+<h3>Exercise</h3>
+<p>Use breakpoints to follow GET <code>/tickets/99</code>. Where does it stop being normal, and does the controller ever get an answer back?</p>
+<details class="reveal"><summary>Show the answer</summary><div><p>The change happens in <code>getById</code> in the service, where <code>orElseThrow</code> throws <code>TicketNotFoundException</code>. The controller's <code>return</code> never completes. The exception passes through it, and Spring turns it into a 404 response.</p></div></details>
+<section class="fix"><h3>If something goes wrong</h3><details><summary>The app does not pause</summary><p>You started it with the green triangle. Stop it and use the bug icon.</p></details><details><summary>Postman seems frozen</summary><p>The app is still paused at a breakpoint. Press F9.</p></details></section>
+<section class="check"><h3>Check yourself</h3><details><summary>Explain the full journey of a POST request without looking.</summary><p>Compare with the eight steps above. If you can say most of them, you understand how a backend works.</p></details></section><label class="done"><input type="checkbox" id="done-16">I finished this lesson</label><nav class="pn" aria-label="Lesson 16"><a href="#lesson-15">Previous</a><a class="go" href="#lesson-17">Next: Final challenge</a></nav></article>
+<article id="lesson-17" data-t="Final challenge"><p class="where">Lesson 17 of 17</p><h2>Final challenge</h2><p>Build a complete feature on your own: <strong>assign a ticket to an agent</strong>.</p>
+<h3>What to build</h3>
+<ol><li>Each ticket has an <code>agentName</code>.</li><li>PUT <code>/tickets/{id}/assign/{agentName}</code> saves the agent's name on the ticket.</li><li>GET <code>/tickets/agent/{agentName}</code> returns all tickets for that agent.</li><li>A ticket that is <code>CLOSED</code> cannot be assigned. Answer with 400 and the message <code>Closed tickets cannot be assigned</code>.</li></ol>
+<h3>Work in this order</h3>
+<ol><li><strong>Entity:</strong> add the field, getter and setter.</li><li><strong>Repository:</strong> add a find method, using the naming trick.</li><li><strong>Service:</strong> add two methods, and put the rule about closed tickets here.</li><li><strong>Controller:</strong> add two APIs.</li><li><strong>Postman:</strong> test a normal case, a missing ticket and a closed ticket.</li></ol>
+<p>Try it for at least 30 minutes before you open the solution.</p>
+<details class="reveal"><summary>Show the solution</summary><div><p><code>Ticket</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    private String agentName;
+
+    public String getAgentName() {
+        return agentName;
+    }
+
+    public void setAgentName(String agentName) {
+        this.agentName = agentName;
+    }</code></pre></figure>
+<p><code>TicketRepository</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    List&lt;Ticket&gt; findByAgentName(String agentName);</code></pre></figure>
+<p><code>TicketService</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    public Ticket assign(int id, String agentName) {
+        Ticket ticket = getById(id);
+        if (ticket.getStatus().equals("CLOSED")) {
+            throw new InvalidTicketException("Closed tickets cannot be assigned");
+        }
+        ticket.setAgentName(agentName);
+        return repository.save(ticket);
+    }
+
+    public List&lt;Ticket&gt; getByAgent(String agentName) {
+        return repository.findByAgentName(agentName);
+    }</code></pre></figure>
+<p><code>TicketController</code>:</p>
+<figure class="code"><figcaption>Java<button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code>    @PutMapping("/tickets/{id}/assign/{agentName}")
+    public Ticket assign(@PathVariable int id, @PathVariable String agentName) {
+        return service.assign(id, agentName);
+    }
+
+    @GetMapping("/tickets/agent/{agentName}")
+    public List&lt;Ticket&gt; getByAgent(@PathVariable String agentName) {
+        return service.getByAgent(agentName);
+    }</code></pre></figure></div></details>
+<h3>Can you explain these?</h3>
+<p>Record yourself answering, or explain them to a friend who works in Java.</p>
+<section class="check"><h3>Check yourself</h3><details><summary>What happens from the moment you click Send in Postman until the answer appears?</summary><p>The eight steps in lesson 16.</p></details><details><summary>Why do we have a controller, a service and a repository?</summary><p>Each has one job: web, logic and storage. You can change one without breaking the others.</p></details><details><summary>What are GET, POST, PUT and DELETE for?</summary><p>Read, create, update and delete.</p></details><details><summary>What is an annotation? Name four you used.</summary><p>A label that gives Spring or JPA an instruction. For example <code>@RestController</code>, <code>@GetMapping</code>, <code>@Service</code> and <code>@Entity</code>.</p></details><details><summary>What is the difference between a class, an object and an interface?</summary><p>A class is the blank form, an object is a filled-in form, and an interface is a list of what can be done without the code.</p></details></section>
+<h3>What to learn next</h3>
+<p>Take these one at a time, in the same project:</p>
+<ol><li><strong>Git and GitHub:</strong> save versions of your code and share it.</li><li><strong>MySQL:</strong> replace H2 with a separate database.</li><li><strong>Unit tests:</strong> write code that checks your service, using JUnit.</li><li><strong>A second service:</strong> build a small agent service and have the ticket service call it. This is the first step into <strong>microservices</strong>: many small apps that work together.</li></ol><label class="done"><input type="checkbox" id="done-17">I finished this lesson</label><nav class="pn" aria-label="Lesson 17"><a href="#lesson-16">Previous</a><a class="go" href="#start">Back to start</a></nav></article>
+
+</div>
+</main>
+<script>{
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement;
+const F={
+'Create a ticket':[[0,'Postman sends <code>POST /tickets</code> with the customer name and issue as JSON.'],[1,'The controller finds the method for POST <code>/tickets</code>. The JSON is now a Java object.'],[2,'The service checks that the issue is not empty and sets the status to <code>OPEN</code>.'],[3,'The repository turns "save this ticket" into SQL.'],[4,'The database stores a new row and gives it the id <code>1</code>.'],[0,'The ticket travels back through the same classes. Postman shows it as JSON with status <code>200</code>.']],
+'Find ticket 1':[[0,'Postman sends <code>GET /tickets/1</code>. There is no body, because we are only reading.'],[1,'The controller takes <code>1</code> from the path and calls the service.'],[2,'The service asks the repository for the ticket with id <code>1</code>.'],[3,'The repository runs a <code>select</code> query.'],[4,'The database finds the row and returns it.'],[0,'Postman shows the ticket with status <code>200</code>.']],
+'Find ticket 99':[[0,'Postman sends <code>GET /tickets/99</code>, but there is no such ticket.'],[1,'The controller takes <code>99</code> from the path and calls the service.'],[2,'The service asks the repository for the ticket with id <code>99</code>.'],[3,'The repository runs a <code>select</code> query.'],[4,'The database finds no row.'],[2,'The service throws <code>TicketNotFoundException</code>, and normal work stops here.'],[0,'Postman shows status <code>404</code> and the message "Ticket not found: 99".']]};
+let cur=Object.keys(F)[0],step=0;
+$('#ctl').innerHTML=Object.keys(F).map((k,i)=>`<button type="button" id="req-${i}" data-k="${k}">${k}</button>`).join('')+'<button type="button" class="next" id="next">Next step</button>';
+const draw=()=>{const [p,t]=F[cur][step],last=step===F[cur].length-1;all('#stops li').forEach((l,i)=>l.classList.toggle('on',i===p));$('#say').innerHTML=`<p>Step ${step+1} of ${F[cur].length}</p><p>${t}</p>`;$('#next').textContent=last?'Start again':'Next step';all('#ctl [data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur))};
+$('#ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){cur=b.dataset.k;step=0}else step=(step+1)%F[cur].length;draw()};
+draw();
+const KEY='ticket-course-done',N=17;let done=[];
+try{done=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
+if(!Array.isArray(done))done=[];
+const prog=()=>{all('#list a').forEach(a=>a.parentElement.classList.toggle('ok',done.includes(+a.hash.slice(8))));$('#count').textContent=`${done.length} of ${N} finished`;
+if(done.length){let n=1;while(done.includes(n))n++;$('#prog').innerHTML=n>N?'You finished every lesson. Well done.':`${done.length} of ${N} lessons finished. Continue with <a href="#lesson-${n}">lesson ${n}</a>.`}};
+all('.done input').forEach(c=>{const n=+c.id.slice(5);c.checked=done.includes(n);c.onchange=()=>{done=done.filter(x=>x!==n);if(c.checked)done.push(n);try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}prog()}});
+prog();
+const route=first=>{const a=/^#lesson-\d+$/.test(location.hash)&&$(location.hash);all('article').forEach(x=>x.classList.toggle('show',x===a));root.classList.toggle('reading',!!a);if(first!==true||a)scrollTo(0,0)};
+root.classList.add('js');route(true);addEventListener('hashchange',route);
+document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;try{await navigator.clipboard.writeText(b.closest('figure').querySelector('code').textContent);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1800)});
+}</script></body></html>
